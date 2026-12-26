@@ -6,4 +6,4 @@ if img is None:
 print("Image shape:", img.shape)
 cv2.imshow("My first image", img)
 cv2.waitKey(0)
-cv2.destroyAllWindows()
+cv2.destroyAllWindows() 
