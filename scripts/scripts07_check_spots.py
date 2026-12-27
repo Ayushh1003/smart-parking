@@ -8,6 +8,7 @@ SPOTS_FILE = "spots.json"
 SKIP = 10
 CONF = 0.4
 THRESHOLD = 0.3
+HOLD=10
 
 with open(SPOTS_FILE) as f:
     spots = json.load(f)
@@ -29,6 +30,8 @@ for spot in spots:
 
 cv2.namedWindow("Parking", cv2.WINDOW_NORMAL)
 frame_num = 0
+status = [None] * len(spots)
+streak = [0] * len(spots)
 
 while True:
     ret, frame = cap.read()
@@ -47,15 +50,30 @@ while True:
         best = int(np.argmax(overlaps))
         scores[best] = max(scores[best], overlaps[best])
 
-    free = 0
+        free = 0
     for i, spot in enumerate(spots):
-        if scores[i] >= THRESHOLD:
+        seen = scores[i] >= THRESHOLD
+        if status[i] is None:
+            status[i] = seen
+
+        if seen == status[i]:
+            streak[i] = 0
+        else:
+            streak[i] += 1
+            if streak[i] >= HOLD:
+                status[i] = seen
+                streak[i] = 0
+
+        if status[i]:
             color = (0, 0, 255)
         else:
             color = (0, 255, 0)
             free += 1
-        cv2.polylines(frame, [np.array(spot, dtype=np.int32)], True, color, 3)
-        cv2.putText(frame, f"{i + 1}: {scores[i] * 100:.0f}%", tuple(spot[0]),
+
+        pts = np.array(spot, dtype=np.int32)
+        cx, cy = pts.mean(axis=0).astype(int).tolist()
+        cv2.polylines(frame, [pts], True, color, 3)
+        cv2.putText(frame, f"{i + 1}: {scores[i] * 100:.0f}%", (cx - 40, cy),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
 
     cv2.putText(frame, f"Free: {free} / {len(spots)}", (60, 160),
