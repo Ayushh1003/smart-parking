@@ -50,7 +50,7 @@ while True:
         best = int(np.argmax(overlaps))
         scores[best] = max(scores[best], overlaps[best])
 
-        free = 0
+    free = 0
     for i, spot in enumerate(spots):
         seen = scores[i] >= THRESHOLD
         if status[i] is None:
