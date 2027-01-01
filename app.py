@@ -30,6 +30,9 @@ col1, col2, col3 = st.columns(3)
 free_box = col1.empty()
 occupied_box = col2.empty()
 col3.metric("Total spots", len(spots))
+st.subheader("Spot map")
+map_box = st.empty()
+order = sorted(range(len(spots)), key=lambda i: np.mean(spots[i], axis=0)[0])
 picture = st.empty()
 
 cap = cv2.VideoCapture(VIDEO)
@@ -90,6 +93,16 @@ while True:
     free_box.metric("Free", free)
     occupied_box.metric("Occupied", len(spots) - free)
     picture.image(frame, channels="BGR")
+    cards = ""
+    for i in order:
+        if status[i]:
+            text, bg = "Occupied", "#c0392b"
+        else:
+            text, bg = "Free", "#1e8449"
+        cards += f'<div style="flex:1; background:{bg}; color:white; padding:20px; border-radius:8px; text-align:center"><b>Spot {i + 1}</b><br>{text}</div>'
+    map_box.markdown(f'<div style="display:flex; gap:10px">{cards}</div>', unsafe_allow_html=True)
+        
+    
 
     if not play:
         break
